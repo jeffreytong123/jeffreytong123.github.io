@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Workbench</title>
+<meta name="description" content="Projects by Jeffrey Tong: things I've designed, built and shipped.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F1F4F2; --surface:#FFFFFF; --fg:#18211D; --muted:#5B6862; --line:#D3DBD6;
+  --accent:#2C46CF; --accent-fg:#FFFFFF; --chip:#E4EAE6;
+  --ok:#1F7A4D; --warn:#A3620A; --idle:#6B7280;
+  --cover-s:62%; --cover-l1:86%; --cover-l2:74%; --cover-ink:#18211D;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --shadow:0 1px 2px rgb(20 30 25 / .06), 0 8px 24px rgb(20 30 25 / .06);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --bg:#111513; --surface:#1A201D; --fg:#E5EBE7; --muted:#97A39D; --line:#2C3531;
+  --accent:#8EA0FF; --accent-fg:#0E1330; --chip:#232B27;
+  --ok:#5FD39A; --warn:#F0B35A; --idle:#A0A7B0;
+  --cover-s:38%; --cover-l1:26%; --cover-l2:20%; --cover-ink:#E5EBE7;
+  --shadow:0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .25);
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.6}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:56px 72px;display:flex;flex-direction:column;gap:48px}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.mono{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.04em}
+
+.mast{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px 56px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:40px}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 12px}
+.mast h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2.6rem,7vw,5rem);line-height:.95;letter-spacing:-.03em;margin:0;text-wrap:balance}
+.tagline{font-family:var(--f-display);font-weight:500;font-size:clamp(1.15rem,2.2vw,1.45rem);line-height:1.35;margin:18px 0 0;color:var(--fg);max-width:34ch;text-wrap:balance}
+.bio{margin:0 0 20px;color:var(--muted);max-width:60ch}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0;list-style:none}
+.links a{font-weight:500;text-decoration:none;border-bottom:1px solid currentColor}
+.contact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.contact span{user-select:all;font-family:var(--f-mono);font-size:.85rem}
+.stats{display:flex;gap:28px;margin-top:22px}
+.stat b{display:block;font-family:var(--f-display);font-size:1.8rem;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+
+.btn{font:inherit;font-size:.9rem;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:7px 14px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:var(--fg)}
+.btn.sm{font-size:.8rem;padding:4px 10px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters .label{margin-right:6px;color:var(--muted)}
+.chip{font:inherit;font-size:.85rem;border:1px solid transparent;background:var(--chip);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0;transition:transform .2s ease, box-shadow .2s ease}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.card.featured{grid-column:span 2}
+.cover{--h:220;position:relative;aspect-ratio:16/7;max-width:100%;background:
+  repeating-linear-gradient(135deg, hsl(var(--h) var(--cover-s) var(--cover-l1)) 0 14px, hsl(var(--h) var(--cover-s) var(--cover-l2)) 14px 15px);
+  display:flex;align-items:flex-end;justify-content:space-between;padding:16px 18px;color:var(--cover-ink)}
+.card.featured .cover{aspect-ratio:16/5}
+.cover .mark{font-family:var(--f-display);font-weight:800;font-size:3.2rem;line-height:.8;letter-spacing:-.04em}
+.cover .yr{font-family:var(--f-mono);font-size:.8rem;background:var(--surface);color:var(--fg);padding:2px 8px;border-radius:6px}
+.body{padding:20px 20px 22px;display:flex;flex-direction:column;gap:12px;flex:1}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2{font-family:var(--f-display);font-weight:700;font-size:1.4rem;line-height:1.15;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.card p{margin:0;color:var(--muted);overflow-wrap:anywhere}
+.status{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--idle)}
+.status[data-s="Live"]::before{background:var(--ok)}
+.status[data-s="In progress"]::before{background:var(--warn)}
+.badge{font-family:var(--f-mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;border:1px dashed var(--muted);color:var(--muted);border-radius:4px;padding:1px 6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+.tag{font-family:var(--f-mono);font-size:.74rem;background:var(--chip);border-radius:4px;padding:2px 8px}
+.plinks{display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.plinks a{font-weight:600;font-size:.9rem;text-decoration:none}
+.plinks a:hover{text-decoration:underline}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:40px;text-align:center;color:var(--muted)}
+footer{color:var(--muted);font-size:.85rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:20px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom, 0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:40;font-size:.9rem;max-width:calc(100% - 32px)}
+
+@media (max-width:760px){
+  .mast{grid-template-columns:1fr;gap:24px}
+  .card.featured{grid-column:auto}
+  .card.featured .cover{aspect-ratio:16/7}
+  .wrap{padding-block:36px 96px;gap:36px}
+}
+@media (prefers-reduced-motion: reduce){ .card{transition:none} .card:hover{transform:none} }
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><p>Loading projects…</p></div></div>
+
+<!-- Page content: edit this block to change the name, bio, links and projects. -->
+<script type="application/json" id="site-data">{"siteTitle":"The Workbench","name":"Jeffrey Tong","tagline":"Things I've designed, built and shipped, plus a few still on the bench.","bio":"I like making small tools that solve real problems. This is where I keep track of them. Each card links to the live project or its source code.","email":"you@example.com","links":[{"label":"GitHub","url":"https://github.com/"},{"label":"LinkedIn","url":"https://www.linkedin.com/"}],"projects":[{"id":"p1","title":"Tide Table","year":"2026","status":"Live","description":"A weather and tide dashboard for local surf spots. Pulls forecast data every hour and highlights the best windows to paddle out.","tags":["React","APIs","Charts"],"live":"https://example.com/","source":"https://github.com/","hue":200,"featured":false,"example":true},{"id":"p2","title":"Pantry","year":"2025","status":"Live","description":"Tracks what's in the kitchen and suggests recipes that use up food before it expires.","tags":["Python","Flask","SQLite"],"live":"","source":"https://github.com/","hue":95,"featured":false,"example":true},{"id":"p3","title":"Pixel Garden","year":"2025","status":"In progress","description":"A cozy browser game where you grow plants on a tiny grid. Built with plain canvas, no engine.","tags":["JavaScript","Canvas","Game"],"live":"","source":"https://github.com/","hue":330,"featured":false,"example":true},{"id":"p4","title":"Study Timer CLI","year":"2024","status":"Archived","description":"A terminal Pomodoro timer with streaks and a weekly summary. My first open-source project.","tags":["Go","CLI"],"live":"","source":"https://github.com/","hue":35,"featured":false,"example":true}]}</script>
+
+<script>
+(function(){
+  var s = JSON.parse(document.getElementById("site-data").textContent);
+  var app = document.getElementById("app");
+  var filter = "All";
+  document.title = s.siteTitle || document.title;
+
+  function esc(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  function safeUrl(u){ return /^https:\/\/[^\s]+$/i.test(String(u || "").trim()) ? String(u).trim() : ""; }
+  function initials(t){ var w = String(t || "?").trim().split(/\s+/); return ((w[0]||"?")[0] + (w[1] ? w[1][0] : "")).toUpperCase(); }
+  function toast(msg){
+    var t = document.createElement("div"); t.className = "toast"; t.setAttribute("role","status"); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 3200);
+  }
+
+  function cardHTML(p){
+    var live = safeUrl(p.live), src = safeUrl(p.source), links = "";
+    if (live) links += '<a href="' + esc(live) + '" target="_blank" rel="noopener">Visit project ↗</a>';
+    if (src) links += '<a href="' + esc(src) + '" target="_blank" rel="noopener">View source ↗</a>';
+    return '<article class="card' + (p.featured ? " featured" : "") + '">' +
+      '<div class="cover" style="--h:' + (Number(p.hue) || 0) + '" aria-hidden="true"><span class="mark">' + esc(initials(p.title)) + '</span>' +
+      (p.year ? '<span class="yr">' + esc(p.year) + '</span>' : "") + '</div>' +
+      '<div class="body"><div class="row"><span class="status" data-s="' + esc(p.status) + '">' + esc(p.status) + '</span>' +
+      (p.example ? '<span class="badge">Example</span>' : "") + '</div>' +
+      '<h2>' + esc(p.title) + '</h2><p>' + esc(p.description) + '</p>' +
+      (p.tags && p.tags.length ? '<div class="tags">' + p.tags.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join("") + '</div>' : "") +
+      (links ? '<div class="plinks">' + links + '</div>' : "") +
+      '</div></article>';
+  }
+
+  function render(){
+    var tags = [];
+    s.projects.forEach(function(p){ (p.tags||[]).forEach(function(t){ if (tags.indexOf(t) < 0) tags.push(t); }); });
+    var shown = s.projects.filter(function(p){ return filter === "All" || (p.tags||[]).indexOf(filter) >= 0; });
+    var liveCount = s.projects.filter(function(p){ return p.status === "Live"; }).length;
+    var years = s.projects.map(function(p){ return parseInt(p.year,10); }).filter(function(y){ return y > 0; });
+    var since = years.length ? Math.min.apply(null, years) : "";
+    var linkItems = (s.links||[]).filter(function(l){ return safeUrl(l.url); }).map(function(l){
+      return '<li><a href="' + esc(safeUrl(l.url)) + '" target="_blank" rel="noopener">' + esc(l.label || l.url) + '</a></li>'; }).join("");
+
+    app.innerHTML = '<div class="wrap">' +
+      '<header class="mast"><div><p class="eyebrow">Projects by</p><h1>' + esc(s.name) + '</h1><p class="tagline">' + esc(s.tagline) + '</p>' +
+      '<div class="stats"><div class="stat"><b>' + s.projects.length + '</b><span>Projects</span></div><div class="stat"><b>' + liveCount + '</b><span>Live now</span></div>' +
+      (since ? '<div class="stat"><b>' + since + '</b><span>Building since</span></div>' : "") + '</div></div>' +
+      '<div><p class="bio">' + esc(s.bio) + '</p>' + (linkItems ? '<ul class="links">' + linkItems + '</ul>' : "") +
+      (s.email ? '<div class="contact"><span>' + esc(s.email) + '</span><button class="btn sm" data-act="copy">Copy email</button></div>' : "") +
+      '</div></header>' +
+      (tags.length > 1 ? '<nav class="filters" aria-label="Filter projects"><span class="label mono">FILTER</span>' +
+        ["All"].concat(tags).map(function(t){ return '<button class="chip" data-tag="' + esc(t) + '" aria-pressed="' + (t === filter) + '">' + esc(t) + '</button>'; }).join("") + '</nav>' : "") +
+      (shown.length ? '<section class="grid" aria-label="Projects">' + shown.map(cardHTML).join("") + '</section>' : '<div class="empty">No projects yet.</div>') +
+      '<footer><span>© ' + new Date().getFullYear() + ' ' + esc(s.name) + '</span><span class="mono">' + s.projects.length + ' ENTRIES ON THE BENCH</span></footer>' +
+      '</div>';
+  }
+
+  function selectEmail(){
+    var el = app.querySelector(".contact span"); if (!el) return;
+    var r = document.createRange(); r.selectNodeContents(el); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    toast("Email selected. Press Ctrl+C or ⌘C to copy.");
+  }
+
+  app.addEventListener("click", function(e){
+    var chip = e.target.closest("[data-tag]");
+    if (chip){ filter = chip.getAttribute("data-tag"); render(); return; }
+    if (e.target.closest('[data-act="copy"]')){
+      try { navigator.clipboard.writeText(s.email).then(function(){ toast("Email copied"); }, selectEmail); } catch(err){ selectEmail(); }
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
